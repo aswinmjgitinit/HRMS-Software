@@ -1,0 +1,323 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Requests | Stark Industries</title>
+
+<style>
+@font-face {
+    font-family: 'Perpetua Titling MT';
+    src: url("{% static 'fonts/ROG.ttf' %}");
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* ================= TOP PROGRESS BAR ================= */
+#top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background-color: rgb(223, 61, 61);
+    z-index: 9999;
+    transition: width 0.3s ease, opacity 0.3s ease;
+}
+
+/* ================= BODY ================= */
+body {
+    margin: 0;
+    font-family: 'Perpetua Titling MT', sans-serif;
+    background: #000;
+}
+
+/* ================= HEADER ================= */
+header {
+    background-color: #000000;
+    color: #fff;
+    padding: 37px 60px;
+    font-size: 30px;
+    letter-spacing: 2px;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: 0.3s;
+}
+
+header:hover {
+    color: rgb(223, 61, 61);
+}
+
+header .logo {
+    height: 40px;
+}
+
+header .logout {
+    display: flex;
+    align-items: end;
+    margin-left: auto;
+    appearance: none;
+    background: transparent;
+    border: none;
+    outline: none;
+    position: relative;
+    padding: 14px 30px;
+    border-radius: 999px;
+    font-size: 13px;
+    letter-spacing: 1.2px;
+    color: #e5e7eb;
+    cursor: pointer;
+    background: rgba(22, 22, 22, 0.42);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    margin-top: 100px;
+    width: 200px;
+    background-color: #000000;
+    height: 100vh;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    padding: 20px 40px;
+    text-decoration: none;
+    color: #817d7d;
+    font-size: 14px;
+    transition: 0.3s;
+    margin: 5px 10px;
+    white-space: nowrap;
+}
+
+.sidebar a:hover {
+    color: rgb(223, 61, 61);
+}
+
+/* ================= MAIN LAYOUT ================= */
+.main-content {
+    margin-left: 200px;
+    padding-top: 125px;
+    padding-left: 32px;
+    padding-right: 32px;
+    padding-bottom: 32px;
+}
+
+/* ================= LIQUID GLASS CARD ================= */
+.card {
+    position: relative;
+    display: block;
+    padding: 32px 36px;
+    border-radius: 24px;
+    color: #e5e7eb;
+    text-decoration: none;
+    overflow: hidden;
+    background: rgba(22, 22, 22, 0.42);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75),
+                inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1),
+                box-shadow 0.35s cubic-bezier(.2,.8,.2,1);
+}
+
+.card:hover {
+    transform: translateY(-4px);
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.45),
+        rgba(255,255,255,0.12) 30%,
+        transparent 55%
+    );
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        circle 170px at var(--x, 50%) var(--y, 50%),
+        rgba(188, 186, 186, 0.45),
+        rgba(255, 255, 255, 0.18) 35%,
+        transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    pointer-events: none;
+}
+
+
+.requests-table th,
+.requests-table td {
+    padding: 14px 10px;
+    text-align: left;
+}
+
+.requests-table thead {
+    color: #9ca3af;
+}
+
+.requests-table tbody tr {
+    border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.requests-table tbody tr:hover {
+    background: rgba(255,255,255,0.04);
+}
+
+.pending { color: #facc15; }
+.approved { color: #22c55e; }
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.page {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(93,91,91,0.35);
+    cursor: pointer;
+}
+
+.page:hover,
+.page.active {
+    background: rgba(223,61,61,0.6);
+    color: #fff;
+}
+</style>
+</head>
+
+<body>
+
+<div id="top-progress"></div>
+
+<header>
+    <img src="{% static 'images/logo.png' %}" class="logo">
+    Stark Industries – HRMS
+    <div class="logout">
+        <button>Log Out</button>
+    </div>
+</header>
+
+<div class="sidebar">
+    <a href="/dashboard/">My Dashboard</a>
+    <a href="/employees/">Employees</a>
+    <a href="/organization/">Organization</a>
+    <a href="/hr_requests/">Requests</a>
+    <a href="/calendarapp/">Calendar</a>
+    <a href="/attendance/">Attendance</a>
+    <a href="/payrolls/">Payrolls</a>
+</div>
+
+<!-- ================= MAIN CONTENT (REQUESTS) ================= -->
+<div class="main-content">
+    <div class="card">
+        <h3 style="margin-bottom:18px;">Current Requests</h3>
+
+        <table class="requests-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>CREATED BY</th>
+                    <th>TYPE</th>
+                    <th>START DATE</th>
+                    <th>END DATE</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>8</td>
+                    <td>Mr. Cecil Volkman</td>
+                    <td>Other</td>
+                    <td>2026-01-19</td>
+                    <td>N/A</td>
+                    <td class="pending">Pending ⏳</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>Maxime Feil DDS</td>
+                    <td>Payment</td>
+                    <td>2026-03-19</td>
+                    <td>N/A</td>
+                    <td class="pending">Pending ⏳</td>
+                </tr>
+                <tr>
+                    <td>16</td>
+                    <td>Yvette Lubowitz</td>
+                    <td>Other</td>
+                    <td>2026-04-05</td>
+                    <td>N/A</td>
+                    <td class="approved">Approved ✔</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            <span>Showing 10 of 16 records</span>
+            <div style="display:flex; gap:8px;">
+                <span class="page active">1</span>
+                <span class="page">2</span>
+                <span class="page">Next ›</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const progress = document.getElementById("top-progress");
+
+function startProgress() {
+    progress.style.opacity = "1";
+    progress.style.width = "15%";
+    setTimeout(() => progress.style.width = "55%", 150);
+    setTimeout(() => progress.style.width = "85%", 300);
+}
+
+function finishProgress() {
+    progress.style.width = "100%";
+    setTimeout(() => {
+        progress.style.opacity = "0";
+        progress.style.width = "0%";
+    }, 300);
+}
+
+startProgress();
+window.addEventListener("load", finishProgress);
+
+document.querySelectorAll("a, button").forEach(el => {
+    el.addEventListener("click", startProgress);
+});
+</script>
+
+</body>
+</html>

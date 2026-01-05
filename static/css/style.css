@@ -1,0 +1,44 @@
+/* Reset */
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'ROG Fonts', sans-serif;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 220px;
+    height: 100vh; /* full viewport height */
+    background-color: #2e2e2e; /* grey filled */
+    padding-top: 20px;
+    box-sizing: border-box;
+    position: fixed; /* stick to left */
+    left: 0;
+    top: 0;
+    border-right: 1px solid #888; /* grey border */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Sidebar links */
+.sidebar a {
+    display: block;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 15px 20px;
+    margin: 2px 0;
+    transition: all 0.2s ease;
+    border-radius: 0; /* rectangle */
+}
+
+/* Hover effect: rectangle fills full width */
+.sidebar a:hover {
+    background-color: #575757; /* slightly lighter grey */
+    color: white;
+}
+
+/* Main content pushed to right */
+.main-content {
+    margin-left: 220px; /* width of sidebar */
+    padding: 20px;
+}

@@ -1,0 +1,505 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calendar | Stark Industries</title>
+
+<style>
+@font-face {
+    font-family: 'Perpetua Titling MT';
+    src: url("{% static 'fonts/ROG.ttf' %}");
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* ================= TOP PROGRESS BAR ================= */
+#top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background-color: rgb(223, 61, 61);
+    z-index: 9999;
+    transition: width 0.3s ease, opacity 0.3s ease;
+}
+
+/* ================= BODY ================= */
+body {
+    margin: 0;
+    font-family: 'Perpetua Titling MT', sans-serif;
+    background: #000;
+}
+
+/* ================= HEADER ================= */
+header {
+    background-color: #000000;
+    color: #fff;
+    padding: 37px 60px;
+    font-size: 30px;
+    letter-spacing: 2px;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: 0.3s;
+}
+
+header:hover {
+    color: rgb(223, 61, 61);
+}
+
+header .logo {
+    height: 40px;
+}
+
+header .logout {
+   /* RESET native button */
+   flex-wrap: wrap;
+    display: flex;
+    align-items: end;
+    margin-left: auto;
+
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    /* Card visuals */
+    position: relative;
+    padding: 14px 30px;
+    border-radius: 999px;
+
+    font-family: 'Perpetua Titling MT', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1.2px;
+    color: #e5e7eb;
+
+    cursor: pointer;
+
+    background: rgba(22, 22, 22, 0.42);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+
+    overflow: hidden;
+
+    transition:
+        transform 0.35s cubic-bezier(.2,.8,.2,1),
+        box-shadow 0.35s cubic-bezier(.2,.8,.2,1),
+        color 0.25s ease;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    margin-top: 100px;
+    width: 200px;
+    background-color: #000000;
+    height: 100vh;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    padding: 20px 40px;
+    text-decoration: none;
+    color: #817d7d;
+    font-size: 14px;
+    transition: 0.3s;
+    margin: 5px 10px;
+    white-space: nowrap;
+}
+
+.sidebar a:hover {
+    color: rgb(223, 61, 61);
+}
+
+/* ================= MAIN LAYOUT ================= */
+.main-content {
+    margin-left: 200px;
+    padding-top: 125px;
+    padding-left: 32px;
+    padding-right: 32px;
+    padding-bottom: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔴 TOP PROGRESS BAR -->
+<div id="top-progress"></div>
+
+<header>
+    <img src="{% static 'images/logo.png' %}" class="logo">
+    Stark Industries – HRMS
+
+    <div class="logout">
+    <a href="https://www.youtube.com">
+    <button style="background-color: rgb(0, 0, 0);">Log Out</button>
+    </a>
+</div>
+</header>
+
+<div class="sidebar">
+    <a href="/dashboard/">My Dashboard</a>
+    <a href="/employees/">Employees</a>
+    <a href="/organization/">Organization</a>
+    <a href="/hr_requests/">Requests</a>
+    <a href="/calendarapp/">Calendar</a>
+    <a href="/attendance/">Attendance</a>
+    <a href="/payrolls/">Payrolls</a>
+</div>
+
+<!-- ================= MAIN CONTENT ONLY ================= -->
+<div class="main-content">
+  <div class="calendar-card">
+    <div class="calendar-header">
+      <button id="prevMonth">‹</button>
+      <h2 id="monthYear"></h2>
+      <button id="nextMonth">›</button>
+      <button id="todayBtn">Today</button>
+    </div>
+
+    <div class="calendar-grid" id="calendarGrid">
+      <!-- JS injects calendar -->
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<style>
+/* ================= CALENDAR ================= */
+.main-content {
+  padding: 40px;
+  color: #fff;
+}
+
+.calendar-card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 18px;
+  padding: 20px;
+  backdrop-filter: blur(20px);
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.calendar-header h2 {
+  flex: 1;
+  text-align: center;
+}
+
+.calendar-header button {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 20px;
+}
+
+.day-name, .day-cell {
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.day-name {
+  text-align: center;
+  font-weight: 600;
+  background: rgba(255,255,255,0.08);
+}
+
+.day-cell {
+  min-height: 90px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.25s;
+}
+
+.day-cell:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+.day-cell.holiday {
+  background: rgba(255,0,0,0.25);
+}
+
+.day-number {
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.event-badge {
+  margin-top: 6px;
+  background: rgba(0,200,255,0.3);
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* ================= MODAL ================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  backdrop-filter: blur(18px);
+  background: rgba(0,0,0,0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal-box {
+  background: rgba(20,20,20,0.95);
+  border-radius: 20px;
+  padding: 25px;
+  width: 380px;
+  animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-box h3 {
+  margin-bottom: 10px;
+}
+
+.modal-box input,
+.modal-box textarea,
+.modal-box select {
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.save { background: #4caf50; }
+.delete { background: #e53935; }
+.secondary { background: #555; }
+</style>
+
+<script>
+/* ================= DATA ================= */
+// DB-ready object (replace later with backend calls)
+const calendarData = {}; // key: YYYY-MM-DD
+
+let currentDate = new Date();
+
+/* ================= RENDER ================= */
+const monthYear = document.getElementById("monthYear");
+const calendarGrid = document.getElementById("calendarGrid");
+
+const dayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function renderCalendar() {
+  calendarGrid.innerHTML = "";
+
+  dayNames.forEach(d => {
+    calendarGrid.innerHTML += `<div class="day-name">${d}</div>`;
+  });
+
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+
+  monthYear.textContent =
+    currentDate.toLocaleString("default",{month:"long"}) + " " + year;
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    calendarGrid.innerHTML += `<div></div>`;
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateKey = `${year}-${month+1}-${day}`;
+    const data = calendarData[dateKey];
+
+    const cell = document.createElement("div");
+    cell.className = "day-cell";
+    if (data?.holiday) cell.classList.add("holiday");
+
+    cell.innerHTML = `
+      <div class="day-number">${day}</div>
+      ${data?.event ? `<div class="event-badge">${data.event.name}</div>` : ""}
+      ${data?.holiday ? `<div class="event-badge">Holiday</div>` : ""}
+    `;
+
+    cell.onclick = () => openModal(dateKey);
+    calendarGrid.appendChild(cell);
+  }
+}
+
+/* ================= MODAL ================= */
+const modalOverlay = document.getElementById("modalOverlay");
+const modalBox = document.getElementById("modalBox");
+
+function openModal(dateKey) {
+  const data = calendarData[dateKey] || {};
+  modalOverlay.style.display = "flex";
+
+  if (data.event) {
+    modalBox.innerHTML = `
+      <h3>${data.event.name}</h3>
+      <p>${data.event.details}</p>
+      <p><b>Team:</b> ${data.event.team}</p>
+      <div class="modal-actions">
+        <button class="delete" onclick="deleteEvent('${dateKey}')">Terminate</button>
+        <button class="secondary" onclick="closeModal()">Close</button>
+      </div>`;
+  } else {
+    modalBox.innerHTML = `
+      <h3>${dateKey}</h3>
+      <button class="secondary" onclick="showAddEvent('${dateKey}')">Add Event</button>
+      <button class="secondary" onclick="toggleHoliday('${dateKey}')">
+        ${data.holiday ? "Make Working Day" : "Make Holiday"}
+      </button>`;
+  }
+}
+
+function showAddEvent(dateKey) {
+  modalBox.innerHTML = `
+    <h3>Add Event</h3>
+    <input id="evName" placeholder="Event name">
+    <textarea id="evDetails" placeholder="Details"></textarea>
+    <select id="evTeam">
+      <option>HR</option>
+      <option>Engineering</option>
+      <option>Management</option>
+    </select>
+    <div class="modal-actions">
+      <button class="save" onclick="saveEvent('${dateKey}')">Save</button>
+      <button class="secondary" onclick="closeModal()">Cancel</button>
+    </div>`;
+}
+
+function saveEvent(dateKey) {
+  calendarData[dateKey] = {
+    ...calendarData[dateKey],
+    event: {
+      name: evName.value,
+      details: evDetails.value,
+      team: evTeam.value
+    }
+  };
+  closeModal();
+  renderCalendar();
+}
+
+function deleteEvent(dateKey) {
+  delete calendarData[dateKey].event;
+  closeModal();
+  renderCalendar();
+}
+
+function toggleHoliday(dateKey) {
+  calendarData[dateKey] = {
+    ...calendarData[dateKey],
+    holiday: !calendarData[dateKey]?.holiday
+  };
+  closeModal();
+  renderCalendar();
+}
+
+function closeModal() {
+  modalOverlay.style.display = "none";
+  modalBox.innerHTML = "";
+}
+
+modalOverlay.onclick = e => {
+  if (e.target === modalOverlay) closeModal();
+};
+
+/* ================= NAV ================= */
+document.getElementById("prevMonth").onclick = () => {
+  currentDate.setMonth(currentDate.getMonth() - 1);
+  renderCalendar();
+};
+document.getElementById("nextMonth").onclick = () => {
+  currentDate.setMonth(currentDate.getMonth() + 1);
+  renderCalendar();
+};
+document.getElementById("todayBtn").onclick = () => {
+  currentDate = new Date();
+  renderCalendar();
+};
+
+renderCalendar();
+</script>
+
+<script>
+// Top progress bar logic
+const progress = document.getElementById("top-progress");
+
+function startProgress() {
+    progress.style.opacity = "1";
+    progress.style.width = "15%";
+    setTimeout(() => progress.style.width = "55%", 150);
+    setTimeout(() => progress.style.width = "85%", 300);
+}
+
+function finishProgress() {
+    progress.style.width = "100%";
+    setTimeout(() => {
+        progress.style.opacity = "0";
+        progress.style.width = "0%";
+    }, 300);
+}
+
+// Page load
+startProgress();
+window.addEventListener("load", finishProgress);
+
+// Trigger progress on all links & buttons
+document.querySelectorAll("a, button").forEach(el => {
+    el.addEventListener("click", startProgress);
+});
+</script>
+
+</body>
+</html>

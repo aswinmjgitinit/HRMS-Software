@@ -1,0 +1,403 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Payrolls | Stark Industries</title>
+
+<style>
+@font-face {
+    font-family: 'Perpetua Titling MT';
+    src: url("{% static 'fonts/ROG.ttf' %}");
+}
+
+* { box-sizing: border-box; }
+
+/* ================= TOP LOADER ================= */
+#top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background-color: rgb(223, 61, 61);
+    z-index: 9999;
+    transition: width 0.3s ease, opacity 0.3s ease;
+}
+
+/* ================= BODY ================= */
+body {
+    margin: 0;
+    font-family: 'Perpetua Titling MT', sans-serif;
+    background: #000;
+}
+
+/* ================= HEADER ================= */
+header {
+    background-color: #000000;
+    color: #fff;
+    padding: 37px 60px;
+    font-size: 30px;
+    letter-spacing: 2px;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: 0.3s;
+}
+
+header:hover {
+    color: rgb(223, 61, 61);
+}
+
+header .logo {
+    height: 40px;
+}
+
+header .logout {
+   /* RESET native button */
+   flex-wrap: wrap;
+    display: flex;
+    align-items: end;
+    margin-left: auto;
+
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    /* Card visuals */
+    position: relative;
+    padding: 14px 30px;
+    border-radius: 999px;
+
+    font-family: 'Perpetua Titling MT', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1.2px;
+    color: #e5e7eb;
+
+    cursor: pointer;
+
+    background: rgba(22, 22, 22, 0.42);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+
+    overflow: hidden;
+
+    transition:
+        transform 0.35s cubic-bezier(.2,.8,.2,1),
+        box-shadow 0.35s cubic-bezier(.2,.8,.2,1),
+        color 0.25s ease;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    margin-top: 100px;
+    width: 200px;
+    background-color: #000000;
+    height: 100vh;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    padding: 20px 40px;
+    text-decoration: none;
+    color: #817d7d;
+    font-size: 14px;
+    transition: 0.3s;
+    margin: 5px 10px;
+    white-space: nowrap;
+}
+
+.sidebar a:hover {
+    color: rgb(223, 61, 61);
+}
+
+body {
+    margin: 0;
+    font-family: 'Perpetua Titling MT', sans-serif;
+    background: #000;
+    color: #e5e7eb;
+}
+/* ================= MAIN ================= */
+.main-content {
+    margin-left: 200px;
+    padding: 125px 32px 32px;
+}
+
+/* ================= GLASS CARD ================= */
+.card {
+    background: rgba(22,22,22,0.45);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 24px;
+    box-shadow:
+        0 26px 60px rgba(0,0,0,0.75),
+        inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+/* ================= PAYROLL PAGE ================= */
+.payroll-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.payroll-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.payroll-header h2 {
+    font-size: 22px;
+    letter-spacing: 1px;
+}
+
+/* Filters */
+.filters {
+    display: flex;
+    gap: 30px;
+    align-items: flex-end;
+    font-size: 12px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filter-group input {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(22,22,22,0.55);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #e5e7eb;
+    font-family: inherit;
+}
+
+/* Status pills */
+.status-filter {
+    display: flex;
+    gap: 8px;
+}
+
+.status-pill {
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    background: rgba(22,22,22,0.55);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: 0.25s;
+}
+
+.status-pill.active,
+.status-pill:hover {
+    background: rgba(223,61,61,0.25);
+    color: rgb(223,61,61);
+}
+
+/* ================= TABLE ================= */
+.payroll-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+thead {
+    background: rgba(255,255,255,0.04);
+}
+
+th, td {
+    padding: 18px 22px;
+    text-align: left;
+}
+
+th {
+    font-weight: normal;
+    letter-spacing: 1px;
+    color: #9ca3af;
+}
+
+tbody tr {
+    transition: background 0.25s;
+}
+
+tbody tr:hover {
+    background: rgba(223,61,61,0.12);
+}
+
+/* Action */
+.edit {
+    color: #a78bfa;
+    text-decoration: none;
+}
+
+.edit:hover { text-decoration: underline; }
+
+/* ================= PAGINATION ================= */
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 22px;
+    font-size: 12px;
+}
+
+.pages {
+    display: flex;
+    gap: 10px;
+}
+
+.pages a {
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(22,22,22,0.55);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #e5e7eb;
+    text-decoration: none;
+}
+
+.pages a.active,
+.pages a:hover {
+    background: rgba(223,61,61,0.25);
+    color: rgb(223,61,61);
+}
+</style>
+</head>
+
+<body>
+
+<div id="top-loader"></div>
+
+<header>
+    <img src="{% static 'images/logo.png' %}" class="logo">
+    Stark Industries – HRMS
+</header>
+
+<div class="sidebar">
+    <a href="/dashboard/">My Dashboard</a>
+    <a href="/employees/">Employees</a>
+    <a href="/organization/">Organization</a>
+    <a href="/hr_requests/">Requests</a>
+    <a href="/calendarapp/">Calendar</a>
+    <a href="/attendance/">Attendance</a>
+    <a href="/payrolls/">Payrolls</a>
+</div>
+
+<div class="main-content">
+<div class="payroll-wrapper">
+
+    <div class="payroll-header">
+        <h2>Payrolls</h2>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label>Filter by Month</label>
+                <input type="month">
+            </div>
+
+            <div class="filter-group">
+                <label>Filter by Status</label>
+                <div class="status-filter">
+                    <div class="status-pill active">All</div>
+                    <div class="status-pill">Pending</div>
+                    <div class="status-pill">Reviewed</div>
+                    <div class="status-pill">Paid</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card payroll-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Payroll ID</th>
+                    <th>Employee Name</th>
+                    <th>Total Amount</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in "12345678910" %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>Employee {{ forloop.counter }}</td>
+                    <td>EGP {{ forloop.counter|add:3000 }}.00</td>
+                    <td>2026-01-05</td>
+                    <td>Pending Review</td>
+                    <td><a href="/payrolls/{{ forloop.counter }}/edit/" class="edit">Edit</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            <span>Showing 10 of 16 records</span>
+
+            <div class="pages">
+                <a href="/payrolls/?page=1" class="active">1</a>
+                <a href="/payrolls/?page=2">2</a>
+                <a href="/payrolls/?page=2">Next ›</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+
+<script>
+/* Loader */
+const loader = document.getElementById("top-loader");
+function startLoader(){
+    loader.style.opacity="1";
+    loader.style.width="20%";
+    setTimeout(()=>loader.style.width="60%",200);
+    setTimeout(()=>loader.style.width="85%",400);
+}
+function finishLoader(){
+    loader.style.width="100%";
+    setTimeout(()=>{
+        loader.style.opacity="0";
+        loader.style.width="0%";
+    },300);
+}
+startLoader();
+window.addEventListener("load",finishLoader);
+document.querySelectorAll("a,button").forEach(el=>{
+    el.addEventListener("click",startLoader);
+});
+
+/* Status pills */
+document.querySelectorAll(".status-pill").forEach(pill=>{
+    pill.addEventListener("click",()=>{
+        document.querySelectorAll(".status-pill").forEach(p=>p.classList.remove("active"));
+        pill.classList.add("active");
+    });
+});
+</script>
+
+</body>
+</html>

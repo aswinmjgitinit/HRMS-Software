@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        @font-face {
+            font-family: 'Perpetua Titling MT';
+            src: url("{% static 'fonts/ROG.ttf' %}");
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Perpetua Titling MT', sans-serif;
+            display: flex;
+            min-height: 100vh;
+            background-color: #ffffff;
+        }
+
+        header {
+            background-color: #000000;
+            color: white;
+            padding: 20px 40px;
+            text-align: left;
+            font-family: 'Perpetua Titling MT';
+            font-size: 25px;
+            letter-spacing: 2px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header .logo {
+            height: 40px;
+            width: auto;
+        }
+
+        .sidebar {
+            margin-top: 70px;
+            width: 130\x;
+            background-color: #000000;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 20px;
+            border-right: 1.28px solid black;
+            box-sizing: border-box;
+            position: fixed;
+        }
+
+        .sidebar a {
+            padding: 10px 20px;
+            text-decoration: none;
+            color: #817d7d;
+            font-size: 8px;
+            transition: all 0.3s ease-in-out;
+            border: 1px solid black;
+            margin: 5px 10px;
+            background-color: transparent;
+            border-radius: 0px;
+        }
+
+        .sidebar a:hover {
+            background-color: #000000;
+            color: rgb(223, 61, 61);
+            border-color: #000000;
+        }
+
+        .main-content {
+            margin-left: 140px;
+            margin-top: 75px;
+            padding: 20px;
+            flex: 1;
+        }
+    </style>
+
+    <title>HRMS Stark Industries</title>
+</head>
+<body>
+
+<header>
+    <img src="{% static 'images/logo.png' %}" alt="Company Logo" class="logo" style="height: 50px;">
+    Stark Industries – HRMS
+</header>
+
+<div class="sidebar">
+    <a href="/dashboard/">My Dashboard</a>
+    <a href="/employees/">Employees</a>
+    <a href="/organization/">Organization</a>
+    <a href="/hr_requests/">Requests</a>
+    <a href="/calendarapp/">Calendar</a>
+    <a href="/attendance/">Attendance</a>
+    <a href="/payrolls/">Payrolls</a>
+</div>
+
+<div class="main-content">
+    <h2>Dashboard</h2>
+    <p>Overall Company HR Values Are Displayed Here</p>
+</div>
+
+</body>
+</html>

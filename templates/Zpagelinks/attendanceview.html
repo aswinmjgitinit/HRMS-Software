@@ -1,0 +1,324 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance | Stark Industries</title>
+
+<style>
+@font-face {
+    font-family: 'Perpetua Titling MT';
+    src: url("{% static 'fonts/ROG.ttf' %}");
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* ================= TOP PROGRESS BAR ================= */
+#top-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background: rgb(223, 61, 61);
+    z-index: 9999;
+    transition: width 0.25s ease-out, opacity 0.3s ease;
+}
+
+/* ================= BODY ================= */
+body {
+    margin: 0;
+    font-family: 'Perpetua Titling MT', sans-serif;
+    background: #000;
+    color: #e5e7eb;
+}
+
+/* ================= HEADER (UNCHANGED) ================= */
+header {
+    background-color: #000;
+    color: #fff;
+    padding: 40px 60px;
+    font-size: 30px;
+    letter-spacing: 2px;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: 0.3s;
+}
+
+header:hover {
+    color: rgb(223, 61, 61);
+}
+
+header .logo {
+    height: 40px;
+}
+
+/* ================= SIDEBAR (UNCHANGED) ================= */
+.sidebar {
+    position: fixed;
+    top: 100px;
+    left: 0;
+    width: 200px;
+    height: calc(100vh - 100px);
+    background-color: #000;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    padding: 20px 40px;
+    margin: 5px 10px;
+    text-decoration: none;
+    color: #817d7d;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    color: rgb(223, 61, 61);
+}
+
+/* ================= MAIN CONTENT ================= */
+.main-content {
+    margin-left: 200px;
+    padding-top: 125px;
+    padding-left: 32px;
+    padding-right: 32px;
+    padding-bottom: 32px;
+}
+
+/* ================= LIQUID GLASS CARD ================= */
+.card {
+    background: rgba(22, 22, 22, 0.45);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 24px;
+    box-shadow:
+        0 26px 60px rgba(0,0,0,0.75),
+        inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+/* ================= ATTENDANCE PAGE ================= */
+.attendance-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.attendance-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.attendance-header h2 {
+    font-size: 22px;
+    letter-spacing: 1px;
+}
+
+/* Controls */
+.attendance-controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.glass-btn {
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #e5e7eb;
+    text-decoration: none;
+    background: rgba(22, 22, 22, 0.55);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: 0.3s;
+}
+
+.glass-btn:hover {
+    transform: translateY(-2px);
+    color: rgb(223, 61, 61);
+}
+
+/* Date filter */
+.date-filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.date-filter input {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(22,22,22,0.55);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #e5e7eb;
+    font-family: inherit;
+}
+
+/* ================= TABLE ================= */
+.attendance-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.attendance-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.attendance-table thead {
+    background: rgba(255,255,255,0.04);
+}
+
+.attendance-table th,
+.attendance-table td {
+    padding: 18px 22px;
+    text-align: left;
+}
+
+.attendance-table th {
+    font-weight: normal;
+    letter-spacing: 1px;
+    color: #9ca3af;
+}
+
+.attendance-table tbody tr {
+    cursor: pointer;
+    transition: background 0.25s ease;
+}
+
+.attendance-table tbody tr:hover {
+    background: rgba(223,61,61,0.12);
+}
+
+/* Status colors */
+.ok { color: #22c55e; }
+.warn { color: #facc15; }
+.bad { color: #ef4444; }
+</style>
+</head>
+
+<body>
+
+<!-- 🔴 TOP LOADER -->
+<div id="top-loader"></div>
+
+<header>
+    <img src="{% static 'images/logo.png' %}" class="logo">
+    Stark Industries – HRMS
+</header>
+
+<div class="sidebar">
+    <a href="/dashboard/">My Dashboard</a>
+    <a href="/employees/">Employees</a>
+    <a href="/organization/">Organization</a>
+    <a href="/hr_requests/">Requests</a>
+    <a href="/calendarapp/">Calendar</a>
+    <a href="/attendance/">Attendance</a>
+    <a href="/payrolls/">Payrolls</a>
+</div>
+
+<div class="main-content">
+    <div class="attendance-wrapper">
+
+        <div class="attendance-header">
+            <h2>Attendance List</h2>
+
+            <div class="attendance-controls">
+                <a href="/attendance/take/" class="glass-btn">
+                    + Take / Edit Attendance
+                </a>
+
+                <div class="date-filter">
+                    <span>Filter by Date</span>
+                    <input type="date">
+                </div>
+            </div>
+        </div>
+
+        <div class="card attendance-card">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Total Attendance</th>
+                        <th>Attended On Time</th>
+                        <th>Attended Late</th>
+                        <th>Absent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-link="/attendance/2026-01-04/">
+                        <td>2026-01-04</td>
+                        <td>11</td>
+                        <td class="ok">11</td>
+                        <td class="warn">0</td>
+                        <td class="bad">5</td>
+                    </tr>
+
+                    <tr data-link="/attendance/2026-01-01/">
+                        <td>2026-01-01</td>
+                        <td>8</td>
+                        <td class="ok">8</td>
+                        <td class="warn">0</td>
+                        <td class="bad">8</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script>
+/* ================= LOADER ================= */
+const loader = document.getElementById("top-loader");
+
+function startLoader() {
+    loader.style.opacity = "1";
+    loader.style.width = "20%";
+    setTimeout(() => loader.style.width = "60%", 200);
+    setTimeout(() => loader.style.width = "85%", 400);
+}
+
+function finishLoader() {
+    loader.style.width = "100%";
+    setTimeout(() => {
+        loader.style.opacity = "0";
+        loader.style.width = "0%";
+    }, 300);
+}
+
+startLoader();
+window.addEventListener("load", finishLoader);
+
+document.querySelectorAll("a, button").forEach(el => {
+    el.addEventListener("click", startLoader);
+});
+
+/* ================= ROW CLICK ================= */
+document.querySelectorAll(".attendance-table tbody tr").forEach(row => {
+    row.addEventListener("click", () => {
+        startLoader();
+        window.location.href = row.dataset.link;
+    });
+});
+</script>
+
+</body>
+</html>
