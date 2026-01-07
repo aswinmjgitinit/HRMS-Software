@@ -1,0 +1,54 @@
+{% extends 'Zpagelinks/attendanceview.html' %}
+{% load static %}
+
+{% block title %}Attendance Details - {{ date }}{% endblock %}
+
+{% block content %}
+<div class="main-content" style="padding-top: 140px;">
+    <div class="attendance-wrapper">
+
+        <div class="attendance-header">
+            <h2>Attendance Details - {{ date|date:'F j, Y' }}</h2>
+            <div class="attendance-controls">
+                <a href="{% url 'attendance' %}" class="glass-btn">← Back to Overview</a>
+            </div>
+        </div>
+
+        <div class="card attendance-card">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Working Hours</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance_records %}
+                    <tr>
+                        <td>{{ record.employee.first_name }} {{ record.employee.last_name }}</td>
+                        <td>{{ record.check_in_time|default:"-" }}</td>
+                        <td>{{ record.check_out_time|default:"-" }}</td>
+                        <td>{{ record.working_hours|floatformat:1|default:"-" }}h</td>
+                        <td class="{% if record.status == 'present' %}ok{% elif record.status == 'late' %}warn{% else %}bad{% endif %}">
+                            {{ record.status|title }}
+                        </td>
+                        <td>{{ record.notes|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #9ca3af;">
+                            No attendance records for this date.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

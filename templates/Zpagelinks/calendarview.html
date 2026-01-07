@@ -61,45 +61,29 @@ header .logo {
 }
 
 header .logout {
-   /* RESET native button */
-   flex-wrap: wrap;
     display: flex;
     align-items: end;
     margin-left: auto;
-
     appearance: none;
-    -webkit-appearance: none;
     background: transparent;
     border: none;
     outline: none;
-
-    /* Card visuals */
     position: relative;
     padding: 14px 30px;
-    border-radius: 999px;
-
-    font-family: 'Perpetua Titling MT', sans-serif;
+    border-radius: 24px;
     font-size: 13px;
     letter-spacing: 1.2px;
     color: #e5e7eb;
-
     cursor: pointer;
-
     background: rgba(22, 22, 22, 0.42);
     backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-
     border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow:
-        0 26px 60px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+}
 
-    overflow: hidden;
-
-    transition:
-        transform 0.35s cubic-bezier(.2,.8,.2,1),
-        box-shadow 0.35s cubic-bezier(.2,.8,.2,1),
-        color 0.25s ease;
+header .logout:hover {
+    transform: translateY(-4px);
 }
 
 /* ================= SIDEBAR ================= */
@@ -149,8 +133,8 @@ header .logout {
     Stark Industries – HRMS
 
     <div class="logout">
-    <a href="https://www.youtube.com">
-    <button style="background-color: rgb(0, 0, 0);">Log Out</button>
+    <a href="{% url 'logout' %}" style="text-decoration: none; color: inherit;">
+        <button>🚪 Log Out</button>
     </a>
 </div>
 </header>
@@ -471,35 +455,3 @@ document.getElementById("todayBtn").onclick = () => {
 
 renderCalendar();
 </script>
-
-<script>
-// Top progress bar logic
-const progress = document.getElementById("top-progress");
-
-function startProgress() {
-    progress.style.opacity = "1";
-    progress.style.width = "15%";
-    setTimeout(() => progress.style.width = "55%", 150);
-    setTimeout(() => progress.style.width = "85%", 300);
-}
-
-function finishProgress() {
-    progress.style.width = "100%";
-    setTimeout(() => {
-        progress.style.opacity = "0";
-        progress.style.width = "0%";
-    }, 300);
-}
-
-// Page load
-startProgress();
-window.addEventListener("load", finishProgress);
-
-// Trigger progress on all links & buttons
-document.querySelectorAll("a, button").forEach(el => {
-    el.addEventListener("click", startProgress);
-});
-</script>
-
-</body>
-</html>

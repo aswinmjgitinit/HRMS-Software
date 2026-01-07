@@ -70,7 +70,7 @@ header .logout {
     outline: none;
     position: relative;
     padding: 14px 30px;
-    border-radius: 999px;
+    border-radius: 24px;
     font-size: 13px;
     letter-spacing: 1.2px;
     color: #e5e7eb;
@@ -78,9 +78,12 @@ header .logout {
     background: rgba(22, 22, 22, 0.42);
     backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow:
-        0 26px 60px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+}
+
+header .logout:hover {
+    transform: translateY(-4px);
 }
 
 /* ================= SIDEBAR ================= */
@@ -192,6 +195,8 @@ header .logout {
 
 .pending { color: #facc15; }
 .approved { color: #22c55e; }
+.rejected { color: #ef4444; }
+.rejected { color: #ef4444; }
 
 .pagination {
     display: flex;
@@ -208,10 +213,79 @@ header .logout {
     cursor: pointer;
 }
 
-.page:hover,
-.page.active {
-    background: rgba(223,61,61,0.6);
-    color: #fff;
+.action-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    outline: none;
+    position: relative;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    color: #e5e7eb;
+    cursor: pointer;
+    background: rgba(22, 22, 22, 0.42);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.25s cubic-bezier(.2,.8,.2,1),
+                box-shadow 0.25s cubic-bezier(.2,.8,.2,1);
+    margin-right: 8px;
+    display: inline-block;
+    text-decoration: none;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.action-btn.approve {
+    color: #22c55e;
+}
+
+.action-btn.reject {
+    color: #ef4444;
+}
+
+.action-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.3),
+        rgba(255,255,255,0.08) 30%,
+        transparent 55%
+    );
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.messages {
+    margin-bottom: 20px;
+}
+
+.message {
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.message.success {
+    background: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.message.error {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
 }
 </style>
 </head>
@@ -224,8 +298,10 @@ header .logout {
     <img src="{% static 'images/logo.png' %}" class="logo">
     Stark Industries – HRMS
     <div class="logout">
-        <button>Log Out</button>
-    </div>
+    <a href="{% url 'logout' %}" style="text-decoration: none; color: inherit;">
+        <button>🚪 Log Out</button>
+    </a>
+</div>
 </header>
 
 <div class="sidebar">
@@ -240,6 +316,13 @@ header .logout {
 
 <!-- ================= MAIN CONTENT (REQUESTS) ================= -->
 <div class="main-content">
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
     <div class="card">
         <h3 style="margin-bottom:18px;">Current Requests</h3>
 
@@ -252,42 +335,59 @@ header .logout {
                     <th>START DATE</th>
                     <th>END DATE</th>
                     <th>STATUS</th>
+                    <th>ACTIONS</th>
                 </tr>
             </thead>
             <tbody>
+                {% for request_item in page_obj %}
                 <tr>
-                    <td>8</td>
-                    <td>Mr. Cecil Volkman</td>
-                    <td>Other</td>
-                    <td>2026-01-19</td>
-                    <td>N/A</td>
-                    <td class="pending">Pending ⏳</td>
+                    <td>{{ request_item.id }}</td>
+                    <td>{{ request_item.employee.first_name }} {{ request_item.employee.last_name }}</td>
+                    <td>{{ request_item.request_type }}</td>
+                    <td>{{ request_item.start_date }}</td>
+                    <td>{{ request_item.end_date|default:"N/A" }}</td>
+                    <td class="{% if request_item.status == 'pending' %}pending{% elif request_item.status == 'approved' %}approved{% else %}rejected{% endif %}">
+                        {{ request_item.status|title }} {% if request_item.status == 'pending' %}⏳{% elif request_item.status == 'approved' %}✔{% else %}✗{% endif %}
+                    </td>
+                    <td>
+                        {% if request_item.status == 'pending' %}
+                            <a href="{% url 'approve_request' request_item.type request_item.id %}" class="action-btn approve">✔ Approve</a>
+                            <a href="{% url 'reject_request' request_item.type request_item.id %}" class="action-btn reject">✗ Reject</a>
+                        {% elif request_item.status == 'approved' %}
+                            <a href="{% url 'disapprove_request' request_item.type request_item.id %}" class="action-btn reject">✗ Disapprove</a>
+                        {% else %}
+                            <span style="color: #9ca3af;">-</span>
+                        {% endif %}
+                    </td>
                 </tr>
+                {% empty %}
                 <tr>
-                    <td>5</td>
-                    <td>Maxime Feil DDS</td>
-                    <td>Payment</td>
-                    <td>2026-03-19</td>
-                    <td>N/A</td>
-                    <td class="pending">Pending ⏳</td>
+                    <td colspan="7" style="text-align: center; padding: 40px; color: #9ca3af;">
+                        No requests found.
+                    </td>
                 </tr>
-                <tr>
-                    <td>16</td>
-                    <td>Yvette Lubowitz</td>
-                    <td>Other</td>
-                    <td>2026-04-05</td>
-                    <td>N/A</td>
-                    <td class="approved">Approved ✔</td>
-                </tr>
+                {% endfor %}
             </tbody>
         </table>
 
         <div class="pagination">
-            <span>Showing 10 of 16 records</span>
+            <span>Showing {{ page_obj.start_index|default:0 }} to {{ page_obj.end_index|default:0 }} of {{ total_requests }} records</span>
             <div style="display:flex; gap:8px;">
-                <span class="page active">1</span>
-                <span class="page">2</span>
-                <span class="page">Next ›</span>
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}" class="page">‹ Prev</a>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <span class="page active">{{ num }}</span>
+                    {% elif num > page_obj.number|add:-3 and num < page_obj.number|add:3 %}
+                        <a href="?page={{ num }}" class="page">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="page">Next ›</a>
+                {% endif %}
             </div>
         </div>
     </div>

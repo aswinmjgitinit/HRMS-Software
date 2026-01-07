@@ -60,45 +60,29 @@ header .logo {
 }
 
 header .logout {
-   /* RESET native button */
-   flex-wrap: wrap;
     display: flex;
     align-items: end;
     margin-left: auto;
-
     appearance: none;
-    -webkit-appearance: none;
     background: transparent;
     border: none;
     outline: none;
-
-    /* Card visuals */
     position: relative;
     padding: 14px 30px;
-    border-radius: 999px;
-
-    font-family: 'Perpetua Titling MT', sans-serif;
+    border-radius: 24px;
     font-size: 13px;
     letter-spacing: 1.2px;
     color: #e5e7eb;
-
     cursor: pointer;
-
     background: rgba(22, 22, 22, 0.42);
     backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-
     border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow:
-        0 26px 60px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+}
 
-    overflow: hidden;
-
-    transition:
-        transform 0.35s cubic-bezier(.2,.8,.2,1),
-        box-shadow 0.35s cubic-bezier(.2,.8,.2,1),
-        color 0.25s ease;
+header .logout:hover {
+    transform: translateY(-4px);
 }
 
 /* ================= SIDEBAR ================= */
@@ -188,7 +172,9 @@ body {
     );
     opacity: 0;
     transition: opacity .18s ease;
+    pointer-events: none; /* FIX: allow clicks to pass through */
 }
+
 
 .glass:hover::after { opacity: 1; }
 
@@ -297,6 +283,12 @@ tbody tr:hover {
 <header>
     <img src="{% static 'images/logo.png' %}" class="logo">
     Stark Industries – HRMS
+
+    <div class="logout">
+    <a href="{% url 'logout' %}" style="text-decoration: none; color: inherit;">
+        <button>🚪 Log Out</button>
+    </a>
+</div>
 </header>
 
 <div class="sidebar">
@@ -313,22 +305,23 @@ tbody tr:hover {
 
     <!-- TABS -->
     <div class="org-tabs">
-        <a href="#" class="active">Branches</a>
-        <a href="#">Departments</a>
-        <a href="#">Positions</a>
-        <a href="#">Shifts</a>
-        <a href="#">Metrics</a>
-        <a href="#">Globals</a>
-        <a href="#">Logs</a>
+        <a href="?tab=branches" class="{% if active_tab == 'branches' %}active{% endif %}">Branches</a>
+        <a href="?tab=departments" class="{% if active_tab == 'departments' %}active{% endif %}">Departments</a>
+        <a href="?tab=positions" class="{% if active_tab == 'positions' %}active{% endif %}">Positions</a>
+        <a href="#" class="">Shifts</a>
+        <a href="#" class="">Metrics</a>
+        <a href="#" class="">Globals</a>
+        <a href="#" class="">Logs</a>
     </div>
 
     <!-- TABLE CARD -->
+    {% if active_tab == 'branches' %}
     <div class="glass">
         <div class="card-header">
             <h2>Current Branches</h2>
             <div class="right">
-                <button>+ Add Branch</button>
-                <input class="search" placeholder="Search for a branch">
+                <button onclick="window.location.href='/organization/branches/add/'" style="background: rgba(40,40,40,.55); border: 1px solid rgba(255,255,255,.16); padding: 10px 18px; border-radius: 999px; color: #e5e7eb; font-size: 12px; letter-spacing: 1px; cursor: pointer; transition: .25s;" onmouseover="this.style.color='rgb(223,61,61)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.color='#e5e7eb'; this.style.transform='translateY(0)';">+ Add Branch</button>
+                <input class="search" placeholder="Search for a branch" value="{{ search_query }}">
             </div>
         </div>
 
@@ -345,34 +338,122 @@ tbody tr:hover {
                 </tr>
             </thead>
             <tbody>
+                {% for branch in page_obj %}
                 <tr>
-                    <td>1</td>
-                    <td>Cairo Branch</td>
-                    <td>424-850-4725</td>
-                    <td>oconnor.danny@example.com</td>
-                    <td>9124 Dicki Circle New Winona, IN</td>
-                    <td>6</td>
-                    <td><a href="#" class="action">Edit</a></td>
+                    <td>{{ branch.id }}</td>
+                    <td>{{ branch.name }}</td>
+                    <td>{{ branch.phone|default:"N/A" }}</td>
+                    <td>{{ branch.email|default:"N/A" }}</td>
+                    <td>{{ branch.address|truncatechars:30 }}</td>
+                    <td>{{ branch.employee_count|default:0 }}</td>
+                    <td><a href="/organization/branches/{{ branch.id }}/edit/" style="color: rgb(155,120,255); text-decoration: none;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">Edit</a> | <a href="/organization/branches/{{ branch.id }}/delete/" style="color: #ef4444; text-decoration: none;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">Delete</a></td>
                 </tr>
+                {% empty %}
                 <tr>
-                    <td>2</td>
-                    <td>NY Branch</td>
-                    <td>+1-229-404-9257</td>
-                    <td>amiya.carter@example.com</td>
-                    <td>2890 Felton Grove North Gerry, ND</td>
-                    <td>10</td>
-                    <td><a href="#" class="action">Edit</a></td>
+                    <td colspan="7" style="text-align: center; padding: 40px; color: #9ca3af;">
+                        No branches found. <a href="/organization/branches/add/" style="color: #9b78ff;">Add your first branch</a>.
+                    </td>
                 </tr>
+                {% endfor %}
             </tbody>
         </table>
 
         <div class="footer">
-            <span>Showing 2 records</span>
+            <span>Showing {{ page_obj.start_index|default:0 }} to {{ page_obj.end_index|default:0 }} of {{ total_branches }} records</span>
             <div class="pagination">
-                <span>‹</span><span>1</span><span>›</span>
+                {% if page_obj.has_previous %}
+                    <span>‹</span>
+                {% else %}
+                    <span style="opacity: 0.5;">‹</span>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <span style="background: rgba(155,120,255,0.2);">{{ num }}</span>
+                    {% elif num > page_obj.number|add:-3 and num < page_obj.number|add:3 %}
+                        <span>{{ num }}</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <span>›</span>
+                {% else %}
+                    <span style="opacity: 0.5;">›</span>
+                {% endif %}
             </div>
         </div>
     </div>
+    {% elif active_tab == 'departments' %}
+    <div class="glass">
+        <div class="card-header">
+            <h2>Departments</h2>
+            <div class="right">
+                <button>+ Add Department</button>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; padding: 20px;">
+            {% for department in departments %}
+            <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px;">
+                <h3 style="margin: 0 0 10px 0; color: #e5e7eb;">{{ department.name }}</h3>
+                <p style="margin: 0 0 15px 0; color: #9ca3af; font-size: 14px;">{{ department.description|truncatechars:100|default:"No description" }}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #9ca3af; font-size: 12px;">{{ department.position_set.count }} positions</span>
+                    <a href="{% url 'edit_department' department.id %}" class="action" style="font-size: 12px;">Edit</a>
+                </div>
+            </div>
+            {% empty %}
+            <div style="grid-column: span 3; text-align: center; padding: 40px; color: #9ca3af;">
+                No departments found.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% elif active_tab == 'positions' %}
+    <div class="glass">
+        <div class="card-header">
+            <h2>Positions</h2>
+            <div class="right">
+                <button>+ Add Position</button>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>TITLE</th>
+                    <th>DEPARTMENT</th>
+                    <th>SALARY RANGE</th>
+                    <th>EMPLOYEES</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for position in positions %}
+                <tr>
+                    <td>{{ position.title }}</td>
+                    <td>{{ position.department.name }}</td>
+                    <td>
+                        {% if position.salary_range_min and position.salary_range_max %}
+                            ${{ position.salary_range_min|floatformat:0 }} - ${{ position.salary_range_max|floatformat:0 }}
+                        {% else %}
+                            Not set
+                        {% endif %}
+                    </td>
+                    <td>{{ position.employee_set.count }}</td>
+                    <td><a href="{% url 'edit_position' position.id %}" class="action">Edit</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 40px; color: #9ca3af;">
+                        No positions found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
 </div>
 
 <script>

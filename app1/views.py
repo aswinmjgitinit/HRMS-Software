@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect
 
 from django.http import HttpResponse
 
+from .models import ExampleModel
+
 def home(request):
     return HttpResponse("Hello, Django!")
 
@@ -22,3 +24,6 @@ def upload_profile_pic(request):
 
     return render(request, 'upload.html')
 
+def user_details(request):
+    users = ExampleModel.objects.all()
+    return render(request, 'user_details.html', {'users': users})

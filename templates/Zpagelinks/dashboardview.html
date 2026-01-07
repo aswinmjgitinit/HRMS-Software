@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Employees | Stark Industries</title>
+<title>HRMS Dashboard | Stark Industries</title>
 
 <style>
 @font-face {
@@ -61,45 +61,29 @@ header .logo {
 }
 
 header .logout {
-   /* RESET native button */
-   flex-wrap: wrap;
     display: flex;
     align-items: end;
     margin-left: auto;
-
     appearance: none;
-    -webkit-appearance: none;
     background: transparent;
     border: none;
     outline: none;
-
-    /* Card visuals */
     position: relative;
     padding: 14px 30px;
-    border-radius: 999px;
-
-    font-family: 'Perpetua Titling MT', sans-serif;
+    border-radius: 24px;
     font-size: 13px;
     letter-spacing: 1.2px;
     color: #e5e7eb;
-
     cursor: pointer;
-
     background: rgba(22, 22, 22, 0.42);
     backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-
     border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow:
-        0 26px 60px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+}
 
-    overflow: hidden;
-
-    transition:
-        transform 0.35s cubic-bezier(.2,.8,.2,1),
-        box-shadow 0.35s cubic-bezier(.2,.8,.2,1),
-        color 0.25s ease;
+header .logout:hover {
+    transform: translateY(-4px);
 }
 
 /* ================= SIDEBAR ================= */
@@ -269,6 +253,42 @@ header .logout {
     text-align: center;
     font-size: 11px;
 }
+
+/* ================= TABS ================= */
+.tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 20px;
+}
+
+.tab-button {
+    background: none;
+    border: none;
+    padding: 12px 24px;
+    color: #9ca3af;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.tab-button.active {
+    color: rgb(223, 61, 61);
+    border-bottom-color: rgb(223, 61, 61);
+}
+
+.tab-button:hover {
+    color: rgb(223, 61, 61);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
 </style>
 </head>
 
@@ -282,8 +302,8 @@ header .logout {
     Stark Industries – HRMS
 
     <div class="logout">
-    <a href="https://www.youtube.com">
-    <button style="background-color: rgb(0, 0, 0);">Log Out</button>
+    <a href="{% url 'logout' %}" style="text-decoration: none; color: inherit;">
+        <button>🚪 Log Out</button>
     </a>
 </div>
 </header>
@@ -304,12 +324,19 @@ header .logout {
     <div class="row">
         <a href="#" class="card">
             <p class="muted">Welcome</p>
-            <h3>Mr. Aswin MJ</h3>
+            <h3>{{ employee.first_name|default:"User" }} {{ employee.last_name|default:"" }}</h3>
         </a>
 
+        {% if is_today_holiday %}
         <a href="#" class="card off">
             <h4>TODAY IS OFF 🎉</h4>
         </a>
+        {% else %}
+        <a href="#" class="card">
+            <h4>Working Day</h4>
+            <p class="muted">Have a productive day!</p>
+        </a>
+        {% endif %}
     </div>
 
     <div class="row">
@@ -321,8 +348,8 @@ header .logout {
 
         <a href="/payrolls/" class="card">
             <h4>Your Salary</h4>
-            <p class="salary">EGP 5,168</p>
-            <span class="muted">Last updated: 2025-12-13</span>
+            <p class="salary">EGP {{ current_salary|floatformat:2 }}</p>
+            <span class="muted">Last updated: {{ employee.hire_date|date:"Y-m-d"|default:"N/A" }}</span>
         </a>
     </div>
 
@@ -330,40 +357,74 @@ header .logout {
         <a href="#" class="card">
             <h4>Pay Day</h4>
             <p class="muted">1st of every month</p>
-            <p>Days remaining: 19</p>
+            <p>Days remaining: {{ days_to_payday }}</p>
             <div class="progress">
-                <span style="width:38%"></span>
+                <span style="width:{{ progress_percentage }}%"></span>
             </div>
         </a>
 
         <a href="#" class="card">
-            <h4>Data of December</h4>
+            <h4>Data of {{ current_month_name }}</h4>
             <ul>
-                <li>Work days: 19</li>
-                <li>Weekends: 9</li>
-                <li>Holidays: 4</li>
+                <li>Work days: {{ workdays_in_month }}</li>
+                <li>Weekends: {{ weekends_in_month }}</li>
+                <li>Holidays: {{ holidays_in_month }}</li>
             </ul>
         </a>
 
         <a href="/attendance/" class="card">
             <h4>Your Attendance This Month</h4>
             <div class="attendance">
-                <span class="ok">Attended: 4</span>
-                <span class="bad">Absent: 6</span>
-                <span class="bad">Hours: -40h</span>
+                <span class="ok">Attended: {{ attended_days }}</span>
+                <span class="bad">Absent: {{ absent_days }}</span>
+                <span class="{% if hours_difference >= 0 %}ok{% else %}bad{% endif %}">Hours: {% if hours_difference >= 0 %}+{% endif %}{{ hours_difference|floatformat:1 }}h</span>
             </div>
         </a>
     </div>
 
-    <a href="#" class="card">
+    <div class="card">
         <h4>Quick Actions</h4>
-        <div class="actions">
-            <span>Payrolls</span>
-            <span>Attendance</span>
-            <span>Calendar</span>
-            <span>Support</span>
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab('overview')">Overview</button>
+            <button class="tab-button" onclick="openTab('actions')">Actions</button>
+            <button class="tab-button" onclick="openTab('reports')">Reports</button>
         </div>
-    </a>
+
+        <div id="overview" class="tab-content active">
+            <p class="muted">Welcome to your HR dashboard. Use the tabs above to navigate different sections.</p>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 24px; color: rgb(223, 61, 61);">{{ total_employees }}</div>
+                    <div style="font-size: 11px; color: #9ca3af;">Total Employees</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 24px; color: rgb(223, 61, 61);">{{ pending_requests }}</div>
+                    <div style="font-size: 11px; color: #9ca3af;">Pending Requests</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="actions" class="tab-content">
+            <div class="actions">
+                <a href="/payrolls/"><span>💰 Payrolls</span></a>
+                <a href="/attendance/"><span>📊 Attendance</span></a>
+                <a href="/calendarapp/"><span>📅 Calendar</span></a>
+                <a href="/hr_requests/"><span>📋 Requests</span></a>
+                <a href="/employees/"><span>👥 Employees</span></a>
+                <a href="/organization/"><span>🏢 Organization</span></a>
+            </div>
+        </div>
+
+        <div id="reports" class="tab-content">
+            <p class="muted">Quick access to reports and analytics.</p>
+            <div class="actions" style="margin-top: 15px;">
+                <a href="/attendance/"><span>📈 Attendance Report</span></a>
+                <a href="/payrolls/"><span>💵 Payroll Report</span></a>
+                <a href="/hr_requests/"><span>📝 Leave Report</span></a>
+                <a href="/employees/"><span>📊 Employee Report</span></a>
+            </div>
+        </div>
+    </div>
 
 </div>
 </div>
@@ -404,6 +465,23 @@ window.addEventListener("load", finishProgress);
 document.querySelectorAll("a, button").forEach(el => {
     el.addEventListener("click", startProgress);
 });
+
+// Tab functionality
+function openTab(tabName) {
+    // Hide all tab contents
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabContents.forEach(content => content.classList.remove('active'));
+
+    // Remove active class from all tab buttons
+    const tabButtons = document.querySelectorAll('.tab-button');
+    tabButtons.forEach(button => button.classList.remove('active'));
+
+    // Show the selected tab content
+    document.getElementById(tabName).classList.add('active');
+
+    // Add active class to clicked button
+    event.target.classList.add('active');
+}
 </script>
 
 </body>

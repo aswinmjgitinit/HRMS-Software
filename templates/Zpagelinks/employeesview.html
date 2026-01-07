@@ -62,45 +62,29 @@ header .logo {
 }
 
 header .logout {
-   /* RESET native button */
-   flex-wrap: wrap;
     display: flex;
     align-items: end;
     margin-left: auto;
-
     appearance: none;
-    -webkit-appearance: none;
     background: transparent;
     border: none;
     outline: none;
-
-    /* Card visuals */
     position: relative;
     padding: 14px 30px;
-    border-radius: 999px;
-
-    font-family: 'Perpetua Titling MT', sans-serif;
+    border-radius: 24px;
     font-size: 13px;
     letter-spacing: 1.2px;
     color: #e5e7eb;
-
     cursor: pointer;
-
     background: rgba(22, 22, 22, 0.42);
     backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-
     border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow:
-        0 26px 60px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+}
 
-    overflow: hidden;
-
-    transition:
-        transform 0.35s cubic-bezier(.2,.8,.2,1),
-        box-shadow 0.35s cubic-bezier(.2,.8,.2,1),
-        color 0.25s ease;
+header .logout:hover {
+    transform: translateY(-4px);
 }
 
 /* ================= SIDEBAR ================= */
@@ -191,16 +175,84 @@ body {
     font-size: 12px;
     letter-spacing: 1px;
     color: #e5e7eb;
-    background: rgba(40,40,40,0.55);
+    background: rgba(22, 22, 22, 0.42);
+    backdrop-filter: blur(14px);
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.16);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
     cursor: pointer;
-    transition: all .25s ease;
+    transition: transform 0.25s cubic-bezier(.2,.8,.2,1),
+                box-shadow 0.25s cubic-bezier(.2,.8,.2,1);
+    position: relative;
+    overflow: hidden;
 }
 
 .actions button:hover {
-    color: rgb(223,61,61);
     transform: translateY(-2px);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.actions button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.3),
+        rgba(255,255,255,0.08) 30%,
+        transparent 55%
+    );
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.add-first-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    outline: none;
+    position: relative;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    color: #9b78ff;
+    cursor: pointer;
+    background: rgba(22, 22, 22, 0.42);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.25s cubic-bezier(.2,.8,.2,1),
+                box-shadow 0.25s cubic-bezier(.2,.8,.2,1);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.add-first-btn:hover {
+    transform: translateY(-2px);
+    color: #9b78ff;
+}
+
+.add-first-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        135deg,
+        rgba(155,120,255,0.3),
+        rgba(155,120,255,0.08) 30%,
+        transparent 55%
+    );
+    opacity: 0.4;
+    pointer-events: none;
 }
 
 /* ================= HEADER ROW ================= */
@@ -288,6 +340,12 @@ tbody tr:hover {
 <header>
     <img src="{% static 'images/logo.png' %}" class="logo">
     Stark Industries – HRMS
+
+    <div class="logout">
+    <a href="{% url 'logout' %}" style="text-decoration: none; color: inherit;">
+        <button>🚪 Log Out</button>
+    </a>
+</div>
 </header>
 
 <div class="sidebar">
@@ -304,10 +362,10 @@ tbody tr:hover {
 
     <!-- ACTION BAR -->
     <div class="actions">
-        <a href="#"><button>All Employees</button></a>
-        <a href="#"><button>Add An Employee</button></a>
+        <a href="{% url 'employees' %}"><button class="{% if not is_archived %}active{% endif %}">All Employees</button></a>
+        <a href="{% url 'add_employee' %}"><button>Add An Employee</button></a>
         <a href="#"><button>Find An Employee</button></a>
-        <a href="#"><button>Archived Employee</button></a>
+        <a href="{% url 'archived_employees' %}"><button class="{% if is_archived %}active{% endif %}">Archived Employee</button></a>
     </div>
 
     <!-- TABLE CARD -->
@@ -329,32 +387,51 @@ tbody tr:hover {
                 </tr>
             </thead>
             <tbody>
+                {% for employee in page_obj %}
                 <tr>
-                    <td>1</td>
-                    <td>Super Root</td>
-                    <td>super@root.com</td>
-                    <td>01001005000</td>
-                    <td>29904268801154</td>
-                    <td><a href="#" class="action-link">Edit</a></td>
+                    <td>{{ employee.employee_id }}</td>
+                    <td>{{ employee.first_name }} {{ employee.last_name }}</td>
+                    <td>{{ employee.email }}</td>
+                    <td>{{ employee.phone }}</td>
+                    <td>{{ employee.employee_id }}</td>
+                    <td><a href="{% url 'edit_employee' employee.employee_id %}" class="action-link">Edit</a></td>
                 </tr>
+                {% empty %}
                 <tr>
-                    <td>2</td>
-                    <td>Spicy Leaf</td>
-                    <td>spicy@pillow.com</td>
-                    <td>01001005001</td>
-                    <td>29904268801155</td>
-                    <td><a href="#" class="action-link">Edit</a></td>
+                    <td colspan="6" style="text-align: center; padding: 40px; color: #9ca3af;">
+                        {% if is_archived %}
+                            No archived employees found.
+                        {% else %}
+                            No employees found. <a href="{% url 'add_employee' %}" class="add-first-btn">Add your first employee</a>.
+                        {% endif %}
+                    </td>
                 </tr>
+                {% endfor %}
             </tbody>
         </table>
 
         <div class="table-footer">
-            <span>Showing 2 of 16 records</span>
+            <span>Showing {{ page_obj.start_index|default:0 }} to {{ page_obj.end_index|default:0 }} of {{ total_employees }} records</span>
             <div class="pagination">
-                <span>‹</span>
-                <span>1</span>
-                <span>2</span>
-                <span>›</span>
+                {% if page_obj.has_previous %}
+                    <span>‹</span>
+                {% else %}
+                    <span style="opacity: 0.5;">‹</span>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <span style="background: rgba(155,120,255,0.2);">{{ num }}</span>
+                    {% elif num > page_obj.number|add:-3 and num < page_obj.number|add:3 %}
+                        <span>{{ num }}</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <span>›</span>
+                {% else %}
+                    <span style="opacity: 0.5;">›</span>
+                {% endif %}
             </div>
         </div>
     </div>

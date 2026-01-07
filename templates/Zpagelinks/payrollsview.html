@@ -59,45 +59,29 @@ header .logo {
 }
 
 header .logout {
-   /* RESET native button */
-   flex-wrap: wrap;
     display: flex;
     align-items: end;
     margin-left: auto;
-
     appearance: none;
-    -webkit-appearance: none;
     background: transparent;
     border: none;
     outline: none;
-
-    /* Card visuals */
     position: relative;
     padding: 14px 30px;
-    border-radius: 999px;
-
-    font-family: 'Perpetua Titling MT', sans-serif;
+    border-radius: 24px;
     font-size: 13px;
     letter-spacing: 1.2px;
     color: #e5e7eb;
-
     cursor: pointer;
-
     background: rgba(22, 22, 22, 0.42);
     backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-
     border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow:
-        0 26px 60px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+}
 
-    overflow: hidden;
-
-    transition:
-        transform 0.35s cubic-bezier(.2,.8,.2,1),
-        box-shadow 0.35s cubic-bezier(.2,.8,.2,1),
-        color 0.25s ease;
+header .logout:hover {
+    transform: translateY(-4px);
 }
 
 /* ================= SIDEBAR ================= */
@@ -254,6 +238,85 @@ tbody tr:hover {
 
 .edit:hover { text-decoration: underline; }
 
+.action-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    outline: none;
+    position: relative;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    color: #e5e7eb;
+    cursor: pointer;
+    background: rgba(22, 22, 22, 0.42);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.25s cubic-bezier(.2,.8,.2,1),
+                box-shadow 0.25s cubic-bezier(.2,.8,.2,1);
+    margin-right: 8px;
+    display: inline-block;
+    text-decoration: none;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+}
+
+.action-btn.approve {
+    color: #22c55e;
+}
+
+.action-btn.reject {
+    color: #ef4444;
+}
+
+.action-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.3),
+        rgba(255,255,255,0.08) 30%,
+        transparent 55%
+    );
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.status-approved { color: #22c55e; }
+.status-cancelled { color: #ef4444; }
+.status-pending { color: #facc15; }
+
+.messages {
+    margin-bottom: 20px;
+}
+
+.message {
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.message.success {
+    background: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.message.error {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
 /* ================= PAGINATION ================= */
 .pagination {
     display: flex;
@@ -292,6 +355,12 @@ tbody tr:hover {
 <header>
     <img src="{% static 'images/logo.png' %}" class="logo">
     Stark Industries – HRMS
+
+    <div class="logout">
+    <a href="{% url 'logout' %}" style="text-decoration: none; color: inherit;">
+        <button>🚪 Log Out</button>
+    </a>
+</div>
 </header>
 
 <div class="sidebar">
@@ -305,6 +374,13 @@ tbody tr:hover {
 </div>
 
 <div class="main-content">
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
 <div class="payroll-wrapper">
 
     <div class="payroll-header">
@@ -341,26 +417,60 @@ tbody tr:hover {
                 </tr>
             </thead>
             <tbody>
-                {% for i in "12345678910" %}
+                {% for payroll in page_obj %}
                 <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td>Employee {{ forloop.counter }}</td>
-                    <td>EGP {{ forloop.counter|add:3000 }}.00</td>
-                    <td>2026-01-05</td>
-                    <td>Pending Review</td>
-                    <td><a href="/payrolls/{{ forloop.counter }}/edit/" class="edit">Edit</a></td>
+                    <td>{{ payroll.id }}</td>
+                    <td>{{ payroll.employee.first_name }} {{ payroll.employee.last_name }}</td>
+                    <td>EGP {{ payroll.net_salary|floatformat:2 }}</td>
+                    <td>{{ payroll.pay_period_end|date:'M d, Y' }}</td>
+                    <td>
+                        <span class="status-{{ payroll.status }}">
+                            {{ payroll.status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'edit_payroll' payroll.id %}" class="edit">Edit</a>
+                        {% if payroll.status == 'pending' %}
+                            <a href="{% url 'approve_payroll' payroll.id %}" class="action-btn approve">✔ Approve</a>
+                            <a href="{% url 'reject_payroll' payroll.id %}" class="action-btn reject">✗ Reject</a>
+                        {% elif payroll.status == 'approved' %}
+                            <a href="{% url 'disapprove_payroll' payroll.id %}" class="action-btn reject">✗ Disapprove</a>
+                        {% elif payroll.status == 'cancelled' %}
+                            <a href="{% url 'reconsider_payroll' payroll.id %}" class="action-btn approve">↻ Reconsider</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px; color: #9ca3af;">
+                        No payroll records found.
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
 
         <div class="pagination">
-            <span>Showing 10 of 16 records</span>
+            <span>Showing {{ page_obj.start_index|default:0 }} to {{ page_obj.end_index|default:0 }} of {{ total_payrolls }} records</span>
 
             <div class="pages">
-                <a href="/payrolls/?page=1" class="active">1</a>
-                <a href="/payrolls/?page=2">2</a>
-                <a href="/payrolls/?page=2">Next ›</a>
+                {% if page_obj.has_previous %}
+                    <a href="?page=1{% if status_filter and status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if month_filter %}&month={{ month_filter }}{% endif %}">‹‹</a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if status_filter and status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if month_filter %}&month={{ month_filter }}{% endif %}">‹</a>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <span class="active">{{ num }}</span>
+                    {% elif num > page_obj.number|add:-3 and num < page_obj.number|add:3 %}
+                        <a href="?page={{ num }}{% if status_filter and status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if month_filter %}&month={{ month_filter }}{% endif %}">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if status_filter and status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if month_filter %}&month={{ month_filter }}{% endif %}">›</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}{% if status_filter and status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if month_filter %}&month={{ month_filter }}{% endif %}">››</a>
+                {% endif %}
             </div>
         </div>
     </div>

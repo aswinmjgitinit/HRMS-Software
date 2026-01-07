@@ -1,0 +1,196 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{% block title %}Stark Industries - HRMS{% endblock %}</title>
+
+<style>
+@font-face {
+    font-family: 'Perpetua Titling MT';
+    src: url("{% static 'fonts/ROG.ttf' %}");
+}
+
+* { box-sizing: border-box; }
+
+/* ================= TOP PROGRESS ================= */
+/* ================= TOP PROGRESS BAR ================= */
+#top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background-color: rgb(223, 61, 61);
+    z-index: 9999;
+    transition: width 0.3s ease, opacity 0.3s ease;
+}
+
+/* ================= BODY ================= */
+body {
+    margin: 0;
+    font-family: 'Perpetua Titling MT', sans-serif;
+    background: #000;
+}
+
+/* ================= HEADER ================= */
+header {
+    background-color: #000000;
+    color: #fff;
+    padding: 37px 60px;
+    font-size: 30px;
+    letter-spacing: 2px;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: 0.3s;
+}
+
+header:hover {
+    color: rgb(223, 61, 61);
+}
+
+header .logo {
+    height: 40px;
+}
+
+header .logout {
+    display: flex;
+    align-items: end;
+    margin-left: auto;
+    appearance: none;
+    background: transparent;
+    border: none;
+    outline: none;
+    position: relative;
+    padding: 14px 30px;
+    border-radius: 24px;
+    font-size: 13px;
+    letter-spacing: 1.2px;
+    color: #e5e7eb;
+    cursor: pointer;
+    background: rgba(22, 22, 22, 0.42);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+}
+
+header .logout:hover {
+    transform: translateY(-4px);
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    margin-top: 100px;
+    width: 200px;
+    background-color: #000000;
+    height: 100vh;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    padding: 20px 40px;
+    text-decoration: none;
+    color: #817d7d;
+    font-size: 14px;
+    transition: 0.3s;
+    margin: 5px 10px;
+    white-space: nowrap;
+}
+
+.sidebar a:hover {
+    color: rgb(223, 61, 61);
+}
+
+/* ================= MAIN ================= */
+.main-content {
+    margin-left: 200px;
+    padding: 140px 32px 40px;
+}
+
+/* ================= GLASS CARD ================= */
+.glass {
+    position: relative;
+    background: rgba(22,22,22,.45);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 22px;
+    padding: 26px 30px;
+    box-shadow:
+        0 26px 60px rgba(0,0,0,.75),
+        inset 0 1px 0 rgba(255,255,255,.35);
+    overflow: hidden;
+}
+
+.glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        circle 180px at var(--x,50%) var(--y,50%),
+        rgba(255,255,255,.25),
+        transparent 60%
+    );
+    opacity: 0;
+    transition: opacity .18s ease;
+    pointer-events: none;
+}
+
+.glass:hover::after { opacity: 1; }
+</style>
+</head>
+
+<body>
+
+<div id="top-progress"></div>
+
+<header>
+    <img src="{% static 'images/logo.png' %}" class="logo">
+    Stark Industries – HRMS
+
+    <div class="logout">
+    <a href="{% url 'logout' %}" style="text-decoration: none; color: inherit;">
+        <button>🚪 Log Out</button>
+    </a>
+</div>
+</header>
+
+<div class="sidebar">
+    <a href="/dashboard/">My Dashboard</a>
+    <a href="/employees/">Employees</a>
+    <a href="/organization/">Organization</a>
+    <a href="/hr_requests/">Requests</a>
+    <a href="/calendarapp/">Calendar</a>
+    <a href="/attendance/">Attendance</a>
+    <a href="/payrolls/">Payrolls</a>
+</div>
+
+{% block content %}{% endblock %}
+
+<script>
+document.querySelectorAll('.glass').forEach(c=>{
+    c.addEventListener('mousemove',e=>{
+        const r=c.getBoundingClientRect();
+        c.style.setProperty('--x',e.clientX-r.left+'px');
+        c.style.setProperty('--y',e.clientY-r.top+'px');
+    });
+});
+
+const p=document.getElementById("top-progress");
+p.style.width="15%";
+setTimeout(()=>p.style.width="70%",150);
+window.addEventListener("load",()=>{p.style.width="100%";setTimeout(()=>p.style.opacity=0,300)});
+</script>
+
+</body>
+</html>

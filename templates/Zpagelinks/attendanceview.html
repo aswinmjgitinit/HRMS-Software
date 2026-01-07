@@ -61,6 +61,32 @@ header .logo {
     height: 40px;
 }
 
+header .logout {
+    display: flex;
+    align-items: end;
+    margin-left: auto;
+    appearance: none;
+    background: transparent;
+    border: none;
+    outline: none;
+    position: relative;
+    padding: 14px 30px;
+    border-radius: 24px;
+    font-size: 13px;
+    letter-spacing: 1.2px;
+    color: #e5e7eb;
+    cursor: pointer;
+    background: rgba(22, 22, 22, 0.42);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+}
+
+header .logout:hover {
+    transform: translateY(-4px);
+}
+
 /* ================= SIDEBAR (UNCHANGED) ================= */
 .sidebar {
     position: fixed;
@@ -221,6 +247,12 @@ header .logo {
 <header>
     <img src="{% static 'images/logo.png' %}" class="logo">
     Stark Industries – HRMS
+
+    <div class="logout">
+    <a href="{% url 'logout' %}" style="text-decoration: none; color: inherit;">
+        <button>🚪 Log Out</button>
+    </a>
+</div>
 </header>
 
 <div class="sidebar">
@@ -263,21 +295,21 @@ header .logo {
                     </tr>
                 </thead>
                 <tbody>
-                    <tr data-link="/attendance/2026-01-04/">
-                        <td>2026-01-04</td>
-                        <td>11</td>
-                        <td class="ok">11</td>
-                        <td class="warn">0</td>
-                        <td class="bad">5</td>
+                    {% for day in daily_summary %}
+                    <tr data-link="/attendance/{{ day.date|date:'Y-m-d' }}/">
+                        <td>{{ day.date|date:'Y-m-d' }}</td>
+                        <td>{{ day.total_attendance }}</td>
+                        <td class="ok">{{ day.attended_on_time }}</td>
+                        <td class="warn">{{ day.attended_late }}</td>
+                        <td class="bad">{{ day.absent }}</td>
                     </tr>
-
-                    <tr data-link="/attendance/2026-01-01/">
-                        <td>2026-01-01</td>
-                        <td>8</td>
-                        <td class="ok">8</td>
-                        <td class="warn">0</td>
-                        <td class="bad">8</td>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px; color: #9ca3af;">
+                            No attendance records found for {{ current_month }} {{ current_year }}.
+                        </td>
                     </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
